@@ -6,6 +6,7 @@ pub mod entities;
 pub mod error;
 pub mod extract;
 pub mod routes;
+pub mod services;
 pub mod state;
 
 use anyhow::Context;

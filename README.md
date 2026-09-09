@@ -137,6 +137,7 @@ src/error.rs        AppError -> JSON error responses
 src/extract.rs      JSON extractor with JSON-shaped rejections
 src/auth/           password hashing, db-backed sessions, CurrentUser extractor
 src/routes/         axum routers and handlers
+src/services/       domain logic: splits, balances, friends, groups, expenses, payments, feed
 src/entities/       generated SeaORM entities
 tests/              integration tests against a real database
 docs/schema.md      data model: ER diagram, table definitions, design decisions
