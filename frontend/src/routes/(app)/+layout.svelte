@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button/index.js';
+	import ModeToggle from '$lib/components/ModeToggle.svelte';
 
 	let { data, children } = $props();
 </script>
@@ -11,6 +12,7 @@
 		<a href={resolve('/')} class="font-semibold tracking-tight">ourtab</a>
 		<div class="flex items-center gap-4">
 			<span class="text-sm text-muted-foreground">{data.user.display_name}</span>
+			<ModeToggle />
 			<form method="POST" action="/logout" use:enhance>
 				<Button type="submit" variant="outline" size="sm">Log out</Button>
 			</form>
