@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17
+    container_name: ourtab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ourtab
+      POSTGRES_PASSWORD: ourtab
+      POSTGRES_DB: ourtab
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - ourtab-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ourtab -d ourtab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ourtab-pgdata:
