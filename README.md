@@ -1,18 +1,39 @@
-# ourtab-server
+# ourtab
 
-Backend for ourtab, a multi-user expense tracking and splitting app.
-Rust, [Axum](https://github.com/tokio-rs/axum), [SeaORM](https://www.sea-ql.org/SeaORM/) 2.0 and PostgreSQL.
-The frontend is a separate SvelteKit app that talks to this API.
+A multi-user expense tracking and splitting app.
 
-## Development setup
+- `/` (this crate): the API. Rust, [Axum](https://github.com/tokio-rs/axum), [SeaORM](https://www.sea-ql.org/SeaORM/) 2.0, PostgreSQL.
+- `frontend/`: the web app. SvelteKit (Svelte 5), Tailwind 4, [shadcn-svelte](https://shadcn-svelte.com).
+
+## Run everything with Docker
 
 ```sh
-cp .env.example .env         # adjust if needed
-docker compose up -d         # Postgres 17 on 127.0.0.1:5434
-cargo run                    # applies pending migrations, then listens on 127.0.0.1:3000
+cp .env.example .env                 # one env file for db, backend and frontend
+docker compose up -d --build
 ```
 
-Migrations are also applied automatically on startup.
+| Service    | URL                     |
+|------------|-------------------------|
+| frontend   | http://localhost:8080   |
+| backend    | http://localhost:3001   |
+| postgres   | 127.0.0.1:5434          |
+
+The browser only talks to the frontend. The SvelteKit server calls the backend
+over the compose network and re-issues the session cookie on its own origin.
+
+## Local development
+
+```sh
+cp .env.example .env                 # adjust if needed
+docker compose up -d db              # just Postgres
+cargo run                            # applies migrations, listens on 127.0.0.1:3000
+
+cd frontend
+npm install
+npm run dev                          # http://localhost:5173
+```
+
+Migrations are applied automatically on backend startup.
 
 ## Common commands
 
@@ -30,16 +51,29 @@ schema with a migration and regenerate.
 
 ## Configuration
 
-All configuration is read from environment variables (`.env` is loaded in development).
+One `.env` in the repo root configures everything. The backend, `sea-orm-cli`,
+the frontend dev server (via `envDir: '..'` in `frontend/vite.config.ts`) and
+docker compose all read it. Its values target running on your machine; compose
+overrides the container-network addresses inline in `docker-compose.yml`.
 
-| Variable           | Default                  | Purpose                                            |
-|--------------------|--------------------------|----------------------------------------------------|
-| `DATABASE_URL`     | required                 | Postgres connection string                         |
-| `BIND_ADDR`        | `127.0.0.1:3000`         | Listen address                                     |
-| `CORS_ORIGINS`     | `http://localhost:5173`  | Comma-separated allowed origins (credentials on)   |
-| `SESSION_TTL_DAYS` | `30`                     | Session lifetime                                   |
-| `COOKIE_SECURE`    | `false`                  | Set the `Secure` flag on the session cookie. Set to `true` behind HTTPS |
-| `RUST_LOG`         | `info`                   | Log filter                                         |
+| Variable             | Default                  | Used by            | Purpose                                            |
+|----------------------|--------------------------|--------------------|----------------------------------------------------|
+| `POSTGRES_USER`      | `ourtab`                 | compose, `DATABASE_URL` | Database credentials, defined once           |
+| `POSTGRES_PASSWORD`  | `ourtab`                 | compose, `DATABASE_URL` |                                              |
+| `POSTGRES_DB`        | `ourtab`                 | compose, `DATABASE_URL` |                                              |
+| `POSTGRES_HOST_PORT` | `5434`                   | compose            | Host port for Postgres                             |
+| `BACKEND_HOST_PORT`  | `3001`                   | compose            | Host port for the backend container                |
+| `FRONTEND_HOST_PORT` | `8080`                   | compose            | Host port for the frontend container               |
+| `FRONTEND_ORIGIN`    | `http://127.0.0.1:8080`  | compose            | Exact URL users open the compose frontend at. SvelteKit rejects form posts from other origins; also the backend's CORS origin. Set to your public URL when deploying |
+| `DATABASE_URL`       | built from the above     | backend            | Postgres connection string                         |
+| `BIND_ADDR`          | `127.0.0.1:3000`         | backend            | Listen address                                     |
+| `CORS_ORIGINS`       | `http://localhost:5173`  | backend            | Comma-separated allowed origins (credentials on)   |
+| `SESSION_TTL_DAYS`   | `30`                     | backend            | Session lifetime                                   |
+| `COOKIE_SECURE`      | `false`                  | backend, frontend  | `Secure` flag on the session cookie; `true` behind HTTPS |
+| `RUST_LOG`           | `info`                   | backend            | Log filter                                         |
+| `API_URL`            | `http://127.0.0.1:3000`  | frontend           | Backend base URL as seen from the SvelteKit server |
+
+Only variables prefixed with `VITE_` are exposed to browser code.
 
 ## API
 
@@ -61,6 +95,36 @@ Sessions are stored in the database. The client gets an opaque token in the
 
 User objects look like `{id, email, display_name, created_at}`.
 
+## Frontend
+
+```sh
+cd frontend
+npm run dev        # dev server
+npm run check      # svelte-check
+npm run lint       # prettier + eslint
+npm run build      # production build (adapter-node), run with `node build`
+npx shadcn-svelte@latest add <component>   # add UI components
+```
+
+Routes:
+
+| Path         | Purpose                                                        |
+|--------------|----------------------------------------------------------------|
+| `/`          | Signed-in home (redirects to `/login` otherwise)               |
+| `/login`     | Login form                                                     |
+| `/register`  | Registration form                                              |
+| `/logout`    | POST-only form action that ends the session                    |
+| `/api/*`     | Same-origin proxy to the backend for browser-side fetches      |
+
+Auth flow: form actions on the SvelteKit server call the backend, read the
+session token from its `Set-Cookie`, and set it as the frontend's own
+`ourtab_session` cookie. `hooks.server.ts` resolves the user once per request
+via `/api/auth/me` and exposes it as `locals.user`.
+
+Configuration comes from the root `.env` (`API_URL`, `COOKIE_SECURE`); the
+production Node server additionally takes `ORIGIN` and `PORT`, which compose
+derives from `FRONTEND_ORIGIN`.
+
 ## Layout
 
 ```
@@ -75,4 +139,7 @@ src/auth/           password hashing, db-backed sessions, CurrentUser extractor
 src/routes/         axum routers and handlers
 src/entities/       generated SeaORM entities
 tests/              integration tests against a real database
+frontend/           SvelteKit app (see above)
+Dockerfile          backend image; frontend/Dockerfile builds the web app
+docker-compose.yml  db + backend + frontend
 ```
