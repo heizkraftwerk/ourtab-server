@@ -2,6 +2,8 @@
 
 pub mod prelude;
 
+pub mod categories;
+pub mod expense_categories;
 pub mod expense_splits;
 pub mod expenses;
 pub mod friendships;
@@ -12,4 +14,5 @@ pub mod groups;
 pub mod payments;
 pub mod sea_orm_active_enums;
 pub mod sessions;
+pub mod uploads;
 pub mod users;

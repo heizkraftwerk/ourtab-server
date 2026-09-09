@@ -53,3 +53,11 @@ pub enum SplitMethod {
     #[sea_orm(string_value = "shares")]
     Shares,
 }
+#[derive(Debug, Clone, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize)]
+#[sea_orm(rs_type = "Enum", db_type = "Enum", enum_name = "upload_kind")]
+pub enum UploadKind {
+    #[sea_orm(string_value = "avatar")]
+    Avatar,
+    #[sea_orm(string_value = "group_banner")]
+    GroupBanner,
+}

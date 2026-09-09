@@ -76,6 +76,7 @@ async fn register(
         email: Set(email),
         display_name: Set(display_name),
         password_hash: Set(password_hash),
+        avatar_upload_id: Set(None),
         created_at: Set(now.into()),
         updated_at: Set(now.into()),
     }

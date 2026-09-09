@@ -10,6 +10,11 @@ mod m20260909_123438_create_expense_splits;
 mod m20260909_123439_create_payments;
 mod m20260909_123440_create_group_balances;
 mod m20260909_123441_create_group_activity;
+mod m20260909_124359_create_uploads;
+mod m20260909_124401_add_group_emoji_and_banner;
+mod m20260909_124402_add_user_avatar;
+mod m20260909_124403_create_categories;
+mod m20260909_124404_create_expense_categories;
 
 pub struct Migrator;
 
@@ -27,6 +32,11 @@ impl MigratorTrait for Migrator {
             Box::new(m20260909_123439_create_payments::Migration),
             Box::new(m20260909_123440_create_group_balances::Migration),
             Box::new(m20260909_123441_create_group_activity::Migration),
+            Box::new(m20260909_124359_create_uploads::Migration),
+            Box::new(m20260909_124401_add_group_emoji_and_banner::Migration),
+            Box::new(m20260909_124402_add_user_avatar::Migration),
+            Box::new(m20260909_124403_create_categories::Migration),
+            Box::new(m20260909_124404_create_expense_categories::Migration),
         ]
     }
 }

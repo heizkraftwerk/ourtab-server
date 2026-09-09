@@ -14,6 +14,7 @@ pub struct Model {
     pub password_hash: String,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
+    pub avatar_upload_id: Option<Uuid>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -28,6 +29,14 @@ pub enum Relation {
     Groups,
     #[sea_orm(has_many = "super::sessions::Entity")]
     Sessions,
+    #[sea_orm(
+        belongs_to = "super::uploads::Entity",
+        from = "Column::AvatarUploadId",
+        to = "super::uploads::Column::Id",
+        on_update = "NoAction",
+        on_delete = "SetNull"
+    )]
+    Uploads,
 }
 
 impl Related<super::expense_splits::Entity> for Entity {
@@ -51,6 +60,12 @@ impl Related<super::group_members::Entity> for Entity {
 impl Related<super::sessions::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Sessions.def()
+    }
+}
+
+impl Related<super::uploads::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Uploads.def()
     }
 }
 

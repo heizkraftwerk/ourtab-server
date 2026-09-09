@@ -14,10 +14,14 @@ pub struct Model {
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
     pub archived_at: Option<DateTimeWithTimeZone>,
+    pub emoji: String,
+    pub banner_upload_id: Option<Uuid>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
+    #[sea_orm(has_one = "super::categories::Entity")]
+    Categories,
     #[sea_orm(has_many = "super::expenses::Entity")]
     Expenses,
     #[sea_orm(has_many = "super::group_activity::Entity")]
@@ -29,6 +33,14 @@ pub enum Relation {
     #[sea_orm(has_many = "super::payments::Entity")]
     Payments,
     #[sea_orm(
+        belongs_to = "super::uploads::Entity",
+        from = "Column::BannerUploadId",
+        to = "super::uploads::Column::Id",
+        on_update = "NoAction",
+        on_delete = "SetNull"
+    )]
+    Uploads,
+    #[sea_orm(
         belongs_to = "super::users::Entity",
         from = "Column::CreatedById",
         to = "super::users::Column::Id",
@@ -36,6 +48,12 @@ pub enum Relation {
         on_delete = "Restrict"
     )]
     Users,
+}
+
+impl Related<super::categories::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Categories.def()
+    }
 }
 
 impl Related<super::expenses::Entity> for Entity {
@@ -65,6 +83,12 @@ impl Related<super::group_members::Entity> for Entity {
 impl Related<super::payments::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Payments.def()
+    }
+}
+
+impl Related<super::uploads::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Uploads.def()
     }
 }
 

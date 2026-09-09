@@ -25,6 +25,8 @@ pub struct Model {
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
+    #[sea_orm(has_many = "super::expense_categories::Entity")]
+    ExpenseCategories,
     #[sea_orm(has_many = "super::expense_splits::Entity")]
     ExpenseSplits,
     #[sea_orm(
@@ -53,6 +55,12 @@ pub enum Relation {
     Users1,
 }
 
+impl Related<super::expense_categories::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::ExpenseCategories.def()
+    }
+}
+
 impl Related<super::expense_splits::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::ExpenseSplits.def()
@@ -62,6 +70,15 @@ impl Related<super::expense_splits::Entity> for Entity {
 impl Related<super::groups::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Groups.def()
+    }
+}
+
+impl Related<super::categories::Entity> for Entity {
+    fn to() -> RelationDef {
+        super::expense_categories::Relation::Categories.def()
+    }
+    fn via() -> Option<RelationDef> {
+        Some(super::expense_categories::Relation::Expenses.def().rev())
     }
 }
 
