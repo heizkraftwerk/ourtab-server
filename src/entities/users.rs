@@ -18,13 +18,57 @@ pub struct Model {
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
+    #[sea_orm(has_many = "super::expense_splits::Entity")]
+    ExpenseSplits,
+    #[sea_orm(has_many = "super::group_activity::Entity")]
+    GroupActivity,
+    #[sea_orm(has_many = "super::group_members::Entity")]
+    GroupMembers,
+    #[sea_orm(has_many = "super::groups::Entity")]
+    Groups,
     #[sea_orm(has_many = "super::sessions::Entity")]
     Sessions,
+}
+
+impl Related<super::expense_splits::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::ExpenseSplits.def()
+    }
+}
+
+impl Related<super::group_activity::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::GroupActivity.def()
+    }
+}
+
+impl Related<super::group_members::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::GroupMembers.def()
+    }
 }
 
 impl Related<super::sessions::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Sessions.def()
+    }
+}
+
+impl Related<super::expenses::Entity> for Entity {
+    fn to() -> RelationDef {
+        super::expense_splits::Relation::Expenses.def()
+    }
+    fn via() -> Option<RelationDef> {
+        Some(super::expense_splits::Relation::Users.def().rev())
+    }
+}
+
+impl Related<super::groups::Entity> for Entity {
+    fn to() -> RelationDef {
+        super::group_members::Relation::Groups.def()
+    }
+    fn via() -> Option<RelationDef> {
+        Some(super::group_members::Relation::Users.def().rev())
     }
 }
 

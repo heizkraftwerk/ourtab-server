@@ -139,6 +139,7 @@ src/auth/           password hashing, db-backed sessions, CurrentUser extractor
 src/routes/         axum routers and handlers
 src/entities/       generated SeaORM entities
 tests/              integration tests against a real database
+docs/schema.md      data model: ER diagram, table definitions, design decisions
 frontend/           SvelteKit app (see above)
 Dockerfile          backend image; frontend/Dockerfile builds the web app
 docker-compose.yml  db + backend + frontend

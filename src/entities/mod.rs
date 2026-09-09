@@ -2,5 +2,14 @@
 
 pub mod prelude;
 
+pub mod expense_splits;
+pub mod expenses;
+pub mod friendships;
+pub mod group_activity;
+pub mod group_balances;
+pub mod group_members;
+pub mod groups;
+pub mod payments;
+pub mod sea_orm_active_enums;
 pub mod sessions;
 pub mod users;
